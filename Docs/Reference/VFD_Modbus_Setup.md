@@ -40,15 +40,20 @@ range out of the VFD** (see the register table below).
 
 ## 1. Wiring
 
-RS-485 lives on **UART1** and needs a transceiver (MAX485 or a ready-made module):
+RS-485 lives on **UART1**, and the RectaBot board **already has the transceiver**
+(SP3485, with TVS protection). You do **not** need a MAX485 module: connect the VFD
+straight to connector **CN32**.
 
-| Signal | RP2350 pin | To transceiver |
+| CN32 pin | Signal | VFD terminal |
 |---|---|---|
-| RS485 TX | `GP24` | DI |
-| RS485 RX | `GP25` | RO |
-| RS485 DE/RE | `GP26` | DE + RE (tied) |
+| 1 | GND | GND (or COM / ACM) |
+| 2 | A+ | A+ (or 485+ / RS+ / D+) |
+| 3 | B− | B− (or 485- / RS- / D-) |
 
-From the transceiver to the VFD:
+For reference, the pins behind it (nothing to wire, listed for anyone building their
+own board or probing one): TX `GP24`, RX `GP25`, DE/RE `GP26`.
+
+The same thing as a picture, board to VFD:
 
 ```
 A  ────────────► A+  (or 485+ / RS+ / D+)
@@ -75,6 +80,7 @@ The shipped firmware has all VFD protocols compiled in; you select one at runtim
 | Setting | Meaning |
 |---|---|
 | `$395` | Spindle type — pick the driver that matches your VFD |
+| `$374` | Modbus baud rate: `0`=2400 `1`=4800 `2`=9600 `3`=19200 `4`=38400 `5`=115200. **Default `3` (19200).** Must equal the rate set in the VFD |
 | `$476` | Modbus address of the VFD bound to spindle 1 (must match the address set in the VFD), default `1` |
 | `$461` | RPM ↔ Hz factor (only used by drivers that need it) |
 
@@ -119,6 +125,9 @@ In RectaControl: **Settings → Spindle & laser → Spindle type**, then reset t
 
 ## 3. The four registers grblHAL reads from the VFD
 
+> **Huanyang v1 only.** The Yalang YL620-A and Durapulse GS20 drivers do not read
+> the speed range from the drive; they use the setting `$461` instead — see §4a.
+
 This is the part that surprises people. With the Huanyang v1 driver, the controller
 **does not** take the speed range from its own settings — it interrogates the VFD at
 startup (`spindle/vfd/huanyang.c`):
@@ -141,7 +150,10 @@ The conversion is `Hz × 10 = RPM × 5000 / PD144`.
 
 ---
 
-## 4. Parameter set — worked example
+## 4. Parameter set — worked example (Huanyang)
+
+This section and §3 are for **Huanyang** drives (`$395=1`). For a Yalang YL620-A go
+to §4a.
 
 Machine used for this example: **Huanyang HY03D023B** VFD (3.0 kW, 230 V input)
 driving a **2.2 kW / 8 A / 24 000 RPM / 400 Hz** spindle.
@@ -196,6 +208,44 @@ The numeric codes for `PD164`/`PD165` differ between Huanyang revisions and even
 between manuals for the same model. **If you already run a working Huanyang on this
 bus, read its values off the panel and copy them** — a proven set beats a table.
 Otherwise follow the manual that came with your unit.
+
+---
+
+## 4a. Yalang YL620-A (`$395=4`, shown as YS620 in the firmware)
+
+The drive's parameters are `Pnn.mm`, not `PDxxx`. The firmware source
+(`spindle/vfd/yl620.c`) asks for these, set from the VFD's panel:
+
+| Parameter | Value | Meaning |
+|---|---|---|
+| `P00.00` | `400.00` Hz | main frequency — the spindle's rated frequency |
+| `P00.01` | `3` | command source = RS-485 |
+| `P03.00` | `3` | RS-485 baud rate = 9600 |
+| `P03.01` | `1` | slave address (match `$476`) |
+| `P03.02` | `2` | RS-485 protocol (Modbus RTU) |
+| `P03.08` | `100.0` Hz | frequency lower limit (see the note in §4 on a speed floor) |
+
+On top of that, set the motor block (rated voltage, current, frequency, poles) from
+the spindle's nameplate, as in §4.
+
+**The baud rate must agree on both ends.** The board's default is 19200 and the value
+above is 9600, so one of them has to change: either `$374=2` on the board (9600), or
+the matching code in `P03.00`. The codes of `P03.00` are the manufacturer's; if the
+manual that came with your drive disagrees with the table above, the manual wins.
+
+**Speed is set by `$461`, not read from the drive.** Unlike Huanyang, the YL620
+driver cannot ask the VFD for its range. Every `S` word becomes a frequency by
+
+```
+Hz = RPM / $461
+```
+
+so `$461` is the spindle's **RPM per Hz** (the default is `60`, right for a 2-pole,
+24 000 RPM / 400 Hz spindle). Work it out from the nameplate: `$461 = rated RPM ÷
+rated Hz`. A wrong value runs the spindle at the wrong speed, the same failure as the
+PD144 trap in §3; and the RPM the sender displays is scaled by the same number, so
+it will agree with the command and tell you nothing.
+`$461` is shown only once `$395=4` is set and the board has been reset.
 
 ---
 
@@ -268,9 +318,9 @@ check which register that is in the manual for your revision.
 
 | Symptom | Cause worth checking first |
 |---|---|
-| `ALARM:19` (Modbus exception) | wiring: A/B swapped, no shared GND, VFD not powered; then address / baud mismatch |
-| Spindle always runs at max | `PD144` (see the trap above) |
-| Reported RPM is a fixed multiple of the commanded one | `PD144` again — the ratio tells you the factor |
+| `ALARM:19` (Modbus exception) | wiring: A/B swapped, no shared GND, VFD not powered; then address / baud mismatch (`$476`, `$374`) |
+| Spindle always runs at max | Huanyang: `PD144` (see the trap above). YL620: `$461` |
+| Reported RPM is a fixed multiple of the commanded one | Huanyang: `PD144` again — the ratio tells you the factor. YL620: `$461` |
 | Driver not listed in `$I` | `$395` not set, or the board was not reset afterwards |
 | Works, then drops out under load | ground/shielding: route the RS-485 pair away from motor cables, terminate 120 Ω |
 | `M3` turns the spindle the wrong way | swap any two motor phases (see below) |
