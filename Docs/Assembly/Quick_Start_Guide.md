@@ -181,6 +181,7 @@ $2=0         ; Step invert OFF — Common Anode drivers need NO step invert (do 
 $4=15        ; Enable invert — the 74HC14D inverts EN, so invert every axis: 7=3-axis, 15=4-axis, 31=5-axis
 $5=0         ; Limit invert OFF — the opto inputs already read active-low
 $6=1         ; Probe invert ON
+$14=14       ; Control invert, factory value — expects a normally-closed E-stop on CN26 (see below)
 ; --- direction is PER MACHINE (depends on your wiring/mechanics), not a fixed value ---
 $3=0         ; Direction invert — jog each axis; if it runs backwards, flip THAT axis's bit
 $10=1        ; Status report options, mask
@@ -199,6 +200,14 @@ $30=24000    ; Maximum spindle speed, RPM (for a 24kRPM VFD)
 $31=0        ; Minimum spindle speed, RPM
 $32=0        ; Laser-mode enable, boolean (leave 0 for spindle)
 ```
+
+**A bare board starts in `Alarm:10`.** The E-stop input is the one control input that
+is not inverted: an open circuit on CN26 reads as a pressed button, which is what a
+normally-closed E-stop needs — a cut wire stops the machine. With nothing wired the
+status line shows `Pn:XYZE` and the board refuses to move. Until the button is wired,
+set `$14=78` (the same value plus the E-stop bit, 64), then reset and `$X`; go back to
+`$14=14` once a normally-closed E-stop sits between `GND` and `SIG`. The `XYZ` in `Pn:`
+are the unconnected limit inputs — harmless while `$21=0`.
 
 **Per-axis configuration** (X axis shown, same for Y/Z/A/B):
 ```
@@ -340,6 +349,7 @@ common — so that kick stays off the same 5 V rail that carries your step pulse
 - **Drive appears, then immediately disappears** → firmware file corrupted or wrong UF2
 
 ### Motor doesn't move
+- **`Alarm:10`, `Pn:` shows `E`** → nothing on the E-stop input; see the note in Step 6 (`$14=78` until one is wired)
 - **No motion / missed steps** → check `$2=0` (step invert must be OFF for the Common Anode drivers; `$2=31` holds the opto on at idle) and `$4` enable-invert matches your axis count (7/15/31)
 - **Constant level on STEP** → 74HC14D not soldered properly
 - **Motor "skips"** → microstep DIP switches don't match the $100 parameter

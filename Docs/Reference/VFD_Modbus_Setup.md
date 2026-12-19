@@ -126,7 +126,8 @@ In RectaControl: **Settings → Spindle & laser → Spindle type**, then reset t
 ## 3. The four registers grblHAL reads from the VFD
 
 > **Huanyang v1 only.** The Yalang YL620-A and Durapulse GS20 drivers do not read
-> the speed range from the drive; they use the setting `$461` instead — see §4a.
+> the speed range from the drive; they convert with the setting `$461` instead, and
+> the YL620-A takes its range from `$30`/`$31` — see §4a.
 
 This is the part that surprises people. With the Huanyang v1 driver, the controller
 **does not** take the speed range from its own settings — it interrogates the VFD at
@@ -247,6 +248,22 @@ PD144 trap in §3; and the RPM the sender displays is scaled by the same number,
 it will agree with the command and tell you nothing.
 `$461` is shown only once `$395=4` is set and the board has been reset.
 
+**The range is `$31`…`$30`, and the factory `$30` is 1000.** The driver does not lock
+a range of its own, so the controller gives it the general spindle limits when it
+starts: `$30` is the maximum RPM, `$31` the minimum. Left at the factory `$30=1000`,
+`$SPINDLESH` reports `0.0,1000.0` and every `S` word above 1000 is cut down to 1000,
+which goes out as about 17 Hz — and nothing reports an error. Set both from the
+nameplate and restart the board:
+
+```
+$30=24000   ; spindle maximum RPM
+$31=6000    ; minimum RPM — keep it in step with P03.08 (100 Hz × $461)
+```
+
+After the restart `$SPINDLESH` reads `6000.0,24000.0`. Measured on a 3-axis board
+against a stand-in drive on CN32: `M3 S12000` goes out as `01 06 20 01 07 D0`
+(200.0 Hz) and the reported speed settles at 12000.
+
 ---
 
 ## 5. Commissioning order
@@ -268,6 +285,11 @@ Do it in this order; each step is checkable on its own.
    > Do **not** look for this in `$$`. `$30`/`$31` are the PWM spindle's own settings
    > and stay whatever you typed; a VFD's range lands in the spindle HAL
    > (`grbl/spindle_control.c`), which only `$SPINDLESH` reports.
+   >
+   > **YL620-A is the exception.** Its range *is* `$31`…`$30` (§4a), so the field
+   > proves nothing about the bus. What proves it there is the board coming up
+   > without `ALARM:19` once `$395=4` is set: the driver writes to the drive at
+   > start-up and raises that alarm when nothing answers.
 
 6. Command a low speed (e.g. `M3 S6000`), watch the reported RPM settle at the
    commanded value, then `M5`. Only then fit a tool.
