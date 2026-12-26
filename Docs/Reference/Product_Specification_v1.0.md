@@ -176,13 +176,13 @@ instead would be wired common cathode, which this one is not.
 ### Power
 | Parameter | Min | Typ | Max | Unit |
 |---|---|---|---|---|
-| Input voltage | 12 | 24 | 30 | V DC |
+| Input voltage | 21.6 | 24 | 26.4 | V DC |
 | Input current (no load) | — | 150 | 250 | mA |
 | Input current (typical) | — | 400 | 800 | mA |
 | Input current (worst case all outputs active) | — | — | 2000 | mA |
 | 5V rail output | 4.8 | 5.05 | 5.25 | V |
 | 3.3V rail output | 3.25 | 3.30 | 3.35 | V |
-| 24V_ISO rail output | 23 | 24 | 25 | V |
+| 24V_ISO rail output (24V input, nothing connected to the inputs) | 24 | 25.2 | 26.4 | V |
 | 24V_ISO max current | — | — | 83 | mA |
 
 ### Stepper Outputs (per axis)
