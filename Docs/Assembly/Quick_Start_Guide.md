@@ -127,6 +127,7 @@ See [First_Power_On_Procedure.md](First_Power_On_Procedure.md) for the detailed 
 **Summary:**
 
 1. **Connect 24V** to CN42 (pin 1 = +24V, pin 2 = GND), through the 2A fuse. Measure polarity on the unplugged connector first: **swapped wires will damage the board**
+   - 🔴 **Do not mix up CN42 and CN33.** The laser output CN33 sits right next to CN42 and takes the same 2-pin plug. 24V plugged into CN33 goes straight into the microcontroller and **will destroy it**.
 2. **Watch the LEDs:**
    - 24V power LED → lit ✅
    - 5V power LED → lit ✅
@@ -308,7 +309,9 @@ small P-channel MOSFET between — see [Pinout.md](../Reference/Pinout.md).
 
 **All three outputs can drive one each, at the same time.** `MIST`, `FLOOD` and `VAC` come
 off three *different* 74HC14D chips (`U7`, `U10`, `U15`), so a second and third SSR do not
-pile onto the chip driving the first. Together they draw about **17.7 mA** from `CN40`
+pile onto the chip driving the first. The exception is a machine with **five TB6600
+drivers**: use only `MIST` there, because `FLOOD` and `VAC` share a chip with stepper signals
+that already bring it close to its limit (see [Pinout.md](../Reference/Pinout.md)). Together the three draw about **17.7 mA** from `CN40`
 pin 1. Buy one relay per output and wire each control `−` to its own signal pin.
 
 That margin belongs to the individual relay, though, not to how many of them you run — and

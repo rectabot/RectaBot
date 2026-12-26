@@ -84,10 +84,25 @@ netlist:
 | `VAC_5V` (`M62`/`M63`) | `R91` | **U15** pin 12 |
 
 So a second and a third relay add nothing to the package already carrying the first: each
-5.9 mA stays on its own chip's ground pin, against the same 25 mA per-pin limit, and the
-five stepper channels sharing each chip are untouched either way. What the three outputs
-do share is `CN40` pin 1 — three Foteks draw **~17.7 mA** in total from the `+5V` rail,
+5.9 mA stays on its own chip's ground pin, against the same 25 mA per-pin limit. What the
+three outputs do share is `CN40` pin 1 — three Foteks draw **~17.7 mA** in total from the `+5V` rail,
 which is negligible beside what that rail already feeds the buffers.
+
+**The whole chip has a limit too: 50 mA** (absolute maximum for the 74HC14D ground pin),
+and each relay shares its chip with five stepper signals:
+
+| Chip | Stepper signals | Relay output |
+| :--- | :--- | :--- |
+| **U7** | all five `STEP` | `MIST` |
+| **U10** | all five `DIR` | `FLOOD` |
+| **U15** | all five `EN` | `VAC` |
+
+It only matters with **five TB6600 drivers**, which draw about 9.6 mA per input: five `EN`
+or five `DIR` inputs active together take 48 mA, and a relay on the same chip brings it to
+about **54 mA**. On such a machine use `MIST` for the relay and leave `FLOOD` and `VAC`
+unconnected. Four TB6600 plus a relay stay at about 44 mA. Two drivers wired to one output
+count twice.
+*(The TB6600 and relay currents are measured, the sums are calculated.)*
 
 The caveat that remains is per-unit, not per-count: the **3.11 V** measured above sits just
 over the Fotek's 3 V minimum, and that margin is a property of the individual relay — it
@@ -173,7 +188,7 @@ machine has mixed failure modes, which is its own kind of expensive.
 | RS485 RX | `GP25` | UART1 RX ← MAX485 RO |
 | RS485 DE/RE | `GP26` | Direction control |
 | **Spindle / Laser** | | |
-| Spindle PWM / Laser PWM | `GP27` | PWM for VFD and laser diode module (3.3V TTL, shared with CN39 + CN33). For VFD it goes through the LM358 0-10V converter; for laser, directly to CN33. |
+| Spindle PWM / Laser PWM | `GP27` | PWM for VFD and laser diode module (3.3V TTL, shared with CN39 + CN33). For VFD it goes through the LM358 0-10V converter; for laser, directly to CN33. ⚠️ CN33 takes the same plug as the 24V input CN42 next to it: **24V on CN33 destroys the microcontroller**. |
 | RS422 TX (Pendant) | `GP28` | UART0 TX → SP3485 Chip1 (TX hardwired) |
 | RS422 RX (Pendant) | `GP29` | UART0 RX ← SP3485 Chip2 (RX hardwired) |
 | Spindle Enable (VFD_EN) | `GP30` | Enable VFD → 2N7002 open-drain Q1 → CN39 pin 2 (VFD_EN, active LOW open-drain) |

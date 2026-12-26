@@ -92,6 +92,11 @@ This is exactly how the board ships from JLCPCB: **all SMT parts pre-assembled**
 - The negative lead (shorter, white band on the can) faces **GND**
 - If reversed → explosion on first power-on!
 
+### **CN33 and CN42 — same plug, side by side**
+- CN42 is the 24V input, CN33 is the laser PWM output, and the same 2-pin plug fits both
+- 🔴 24V plugged into CN33 goes straight into the microcontroller and **will destroy it**
+- **No laser? Leave CN33 unsoldered.** If it is already fitted, cover it
+
 ### **RJ1 RJ45 — watch the shield pins**
 - It has 2 extra pins for chassis ground/shield
 - They must be soldered for EMI performance
@@ -107,7 +112,7 @@ This is exactly how the board ships from JLCPCB: **all SMT parts pre-assembled**
 
 **ALL components on this list (28 TH parts) + male KEFA mating connectors.**
 
-See: [LCSC_Additional_Order.csv](../Manufacturing/LCSC_Additional_Order.csv) — full BOM for 5 boards (~$50 with male connectors).
+See: [LCSC_Additional_Order.csv](../Manufacturing/LCSC_Additional_Order.csv) — full BOM for 5 boards, male connectors included.
 
 ---
 

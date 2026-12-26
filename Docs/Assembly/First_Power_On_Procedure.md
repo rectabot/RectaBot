@@ -4,7 +4,7 @@
 
 Estimated time: **15-30 min** (carefully, no rush).
 
-> ⚠️ **WARNING:** This is the riskiest moment of the entire process. A mistake here can destroy a $77 board. Go **slowly** and follow every step.
+> ⚠️ **WARNING:** This is the riskiest moment of the entire process. A mistake here can destroy the board. Go **slowly** and follow every step.
 
 ---
 
@@ -65,6 +65,7 @@ Before power-on, visually verify **one more time**:
 - **Polarity:** red wire = **+24V**, black = **GND** (or blue/brown on industrial ones)
 - 🔴 **WARNING: the 24V input has NO reverse-polarity protection.** Swapping +24V and GND on CN42 **will damage the board**. Before you plug the connector into the board, measure the voltage **on the unplugged connector**: about +24V with the red probe on pin 1 and the black probe on pin 2. A minus sign on the display means the wires are swapped.
 - 🔴 **The board has no input fuse. Fit an external 2A slow-blow fuse (T2A)** in the +24V wire, close to the power supply. If the same supply also feeds the stepper drivers, fuse only the branch that goes to the board. The fuse limits the damage from a short circuit; it does **not** protect against swapped polarity.
+- 🔴 **Do not mix up CN42 and CN33.** The laser output CN33 sits right next to CN42 and takes the same 2-pin plug. 24V plugged into CN33 goes straight into the microcontroller and **will destroy it**. Check the `24V DC IN` label on the board before plugging in, label your plug, and cover CN33 if you do not use a laser.
 - Connect to **CN42**:
   - **Pin 1 = +24V**
   - **Pin 2 = GND**

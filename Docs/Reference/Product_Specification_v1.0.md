@@ -123,7 +123,7 @@ RectaBot is a professional CNC mill controller designed for hobby-pro and small 
 ### Power & USB
 | Connector | Type | Function |
 |---|---|---|
-| **CN42** | 2-pin screw (3.5mm) | 24V DC input |
+| **CN42** | 2-pin screw (3.5mm) | 24V DC input — ⚠️ same plug as **CN33** next to it, see [Spindle / Laser](#spindle--laser) |
 | **USBC1** | USB-C | Programming, debug, host control |
 | **RJ1** | RJ45 | Ethernet 10/100 Mbps |
 
@@ -146,6 +146,8 @@ instead would be wired common cathode, which this one is not.
 |---|---|---|
 | **CN39** | 4-pin (3.5mm) | VFD_10V, VFD_EN, VFD_DIR, GND |
 | **CN33** | 2-pin (3.5mm) | Laser PWM, GND |
+
+> 🔴 **Do not plug the 24V supply into CN33.** CN33 (laser) and CN42 (24V input) use the same 2-pin plug and sit next to each other. CN33 pin 1 goes straight to the microcontroller (`GP27`, 3.3V), so 24V there will destroy it. Label both plugs, and cover CN33 if you do not use a laser.
 
 ### Isolated Inputs (24V_ISO domain)
 | Connector | Function |
@@ -177,9 +179,7 @@ instead would be wired common cathode, which this one is not.
 | Parameter | Min | Typ | Max | Unit |
 |---|---|---|---|---|
 | Input voltage | 21.6 | 24 | 26.4 | V DC |
-| Input current (no load) | — | 150 | 250 | mA |
-| Input current (typical) | — | 400 | 800 | mA |
-| Input current (worst case all outputs active) | — | — | 2000 | mA |
+| Input current (board only, calculated, not measured) | — | 250 | — | mA |
 | 5V rail output | 4.8 | 5.05 | 5.25 | V |
 | 3.3V rail output | 3.25 | 3.30 | 3.35 | V |
 | 24V_ISO rail output (24V input, nothing connected to the inputs) | 24 | 25.2 | 26.4 | V |
@@ -189,7 +189,7 @@ instead would be wired common cathode, which this one is not.
 | Parameter | Value |
 |---|---|
 | Logic level (after 74HC14D) | 5V CMOS |
-| Output drive current | ±25mA peak per pin |
+| Output drive current | 25mA max per pin, **50mA max per 74HC14D chip** (absolute maximum ratings), see [Pinout.md](Pinout.md) for five-axis TB6600 setups |
 | STEP pulse minimum width | 1µs |
 | STEP frequency max | 300kHz |
 | DIR setup time | 5µs (configurable) |
@@ -209,9 +209,8 @@ instead would be wired common cathode, which this one is not.
 | Parameter | Value |
 |---|---|
 | Output type | Open-drain (N-MOSFET) |
-| Max sink current | 300mA |
+| Max sink current | 20mA recommended; 115mA is the absolute limit of the 2N7002. For VFD digital inputs, not for relay coils |
 | Max applied voltage | 60V DC |
-| ON-state Vds | <100mV at 100mA |
 | OFF-state leakage | <1µA |
 | Failsafe default (MCU reset) | OFF (high-Z) via pull-down |
 
