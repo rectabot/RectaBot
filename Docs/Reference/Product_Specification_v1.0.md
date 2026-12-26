@@ -180,7 +180,7 @@ instead would be wired common cathode, which this one is not.
 | Input current (no load) | — | 150 | 250 | mA |
 | Input current (typical) | — | 400 | 800 | mA |
 | Input current (worst case all outputs active) | — | — | 2000 | mA |
-| 5V rail output | 4.9 | 5.0 | 5.1 | V |
+| 5V rail output | 4.8 | 5.05 | 5.25 | V |
 | 3.3V rail output | 3.25 | 3.30 | 3.35 | V |
 | 24V_ISO rail output | 23 | 24 | 25 | V |
 | 24V_ISO max current | — | — | 83 | mA |
