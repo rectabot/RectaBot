@@ -218,7 +218,7 @@ instead would be wired common cathode, which this one is not.
 ### Isolated Inputs
 | Parameter | Value |
 |---|---|
-| Input voltage range | 12-30V DC (24V nominal) |
+| Input supply | 24V, provided by the board (24V_ISO). Do not feed an external voltage into `SIG`; the switch or NPN sensor connects `SIG` to the `GND` pin of the same connector |
 | Input current | ~5mA at 24V |
 | Isolation rating | 5kV (LTV-217) |
 | Response time (with debounce cap) | <1ms |
