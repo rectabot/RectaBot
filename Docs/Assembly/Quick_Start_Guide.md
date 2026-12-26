@@ -338,7 +338,7 @@ common — so that kick stays off the same 5 V rail that carries your step pulse
 ### Power rails out of spec
 - **+5V < 4.9V** → TPS5430 buck may have a cold joint on L1 or the VSENSE divider
 - **+3.3V < 3.2V** → AMS1117 LDO overloaded or poorly soldered
-- **+24V_ISO < 23V** → B2424S DC/DC not working or 24V_IN too low
+- **+24V_ISO below 24V_IN** (measured on CN22 pins 1 and 2, nothing connected to the inputs) → B2424S DC/DC problem. Normal is 24V_IN to 24V_IN + 10%; if 24V_IN itself is below 21.6V, fix the supply first
 
 ### LEDs don't light up
 - **All LEDs off** → 24V isn't reaching the board (check CN42 polarity!)
