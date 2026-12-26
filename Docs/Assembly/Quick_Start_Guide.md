@@ -133,8 +133,8 @@ See [First_Power_On_Procedure.md](First_Power_On_Procedure.md) for the detailed 
    - 3V3 power LED → lit ✅
    - 24V_ISO power LED → lit ✅
 3. **Measure with the multimeter:**
-   - +5V rail = 4.95 - 5.05V ✅
-   - +3.3V rail = 3.25 - 3.35V ✅
+   - +5V rail (CN40 pins 1 and 5, USB unplugged) = 4.8 - 5.25V ✅
+   - +3.3V rail (large tab of U2, black probe on CN40 pin 5) = 3.25 - 3.35V ✅
    - +24V_ISO rail (CN22 pins 1 and 2, nothing connected to the inputs) = 24V_IN to 24V_IN + 10% ✅
 4. **NO SMOKE**, no crackling sounds, no overheating components
 
@@ -336,7 +336,7 @@ common — so that kick stays off the same 5 V rail that carries your step pulse
 ## 🆘 Troubleshooting
 
 ### Power rails out of spec
-- **+5V < 4.9V** → TPS5430 buck may have a cold joint on L1 or the VSENSE divider
+- **+5V < 4.8V** → TPS5430 buck may have a cold joint on L1 or the VSENSE divider
 - **+3.3V < 3.2V** → AMS1117 LDO overloaded or poorly soldered
 - **+24V_ISO below 24V_IN** (measured on CN22 pins 1 and 2, nothing connected to the inputs) → B2424S DC/DC problem. Normal is 24V_IN to 24V_IN + 10%; if 24V_IN itself is below 21.6V, fix the supply first
 

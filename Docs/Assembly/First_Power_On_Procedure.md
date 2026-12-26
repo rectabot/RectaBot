@@ -27,8 +27,8 @@ Place the multimeter probes between the following points and verify that there i
 | Test point 1 | Test point 2 | Expected | What a beep means |
 |---|---|---|---|
 | **CN42 pin 1** (+24V) | **CN42 pin 2** (GND) | NO continuity | 24V short → do not power on! |
-| **+5V rail** (USB-C VBUS pin) | **GND** (USB-C shell) | NO continuity | 5V short → TPS5430 problem |
-| **+3.3V rail** (RP2350 pin 3) | **GND** | NO continuity | 3.3V short → AMS1117 or MCU pad bridge |
+| **+5V rail** (CN40 pin 1) | **GND** (CN40 pin 5) | NO continuity | 5V short → TPS5430 problem |
+| **+3.3V rail** (large tab of U2, AMS1117) | **GND** (CN40 pin 5) | NO continuity | 3.3V short → AMS1117 or MCU pad bridge |
 | **24V_ISO** (CN22 pin 1) | **GND_ISO** (CN22 pin 2) | NO continuity | ISO short → opto LED rail problem |
 | **CN39 pin 1** (VFD_10V) | **GND** | NO continuity | Spindle output short |
 
@@ -120,8 +120,8 @@ With **power on**, measure the following (black probe on GND, red on the test po
 | Test point | Expected | Tolerance | Action if out of spec |
 |---|---|---|---|
 | **CN42 pin 1 (24V_IN)** | 24.00V | 21.6 - 26.4V | Adjust or replace the power supply; aim for 24V |
-| **+5V rail (LM358 pin 8)** | 5.00V | 4.95 - 5.05V | TPS5430 buck problem |
-| **+3.3V rail (RP2350 pin 50)** | 3.30V | 3.25 - 3.35V | AMS1117 LDO problem |
+| **+5V rail (CN40 pin 1; black probe on CN40 pin 5)**, USB unplugged | 5.0 - 5.1V | 4.8 - 5.25V | TPS5430 buck problem |
+| **+3.3V rail (large tab of U2, AMS1117)** | 3.30V | 3.25 - 3.35V | AMS1117 LDO problem |
 | **+24V_ISO (CN22 pin 1; black probe on CN22 pin 2)** | Same as 24V_IN or slightly higher | 24V_IN to 24V_IN + 10%, with nothing connected to the inputs | B2424S isolated DC/DC problem |
 | **CN39 pin 1 (VFD_10V)** | 0.00V | 0 - 0.1V | LM358 output stuck — at 0% PWM it should be 0V |
 
@@ -220,7 +220,7 @@ read `$$` to find out which.
 **Solution:**
 1. Multimeter on U1 pin 7 (VIN) — should be 24V ✅
 2. Multimeter on U1 pin 8 (PH) — should show switching ~50% duty at ~500kHz
-3. Multimeter on the L1 output — should be 5V DC
+3. Multimeter on the L1 output — should be about 5.4V DC (D1 then drops it to about 5V on the +5V rail)
 4. If L1 is cold and there is no voltage → reflow L1 with hot air
 
 ---
@@ -289,7 +289,7 @@ read `$$` to find out which.
 - [ ] C7 polarity verified
 - [ ] 24V power-on with no sparks, smoke, or hot components
 - [ ] LED1, LED2, LED3 and LED5 are all active
-- [ ] +5V rail = 5.00 ± 0.05V
+- [ ] +5V rail = 4.8 - 5.25V
 - [ ] +3.3V rail = 3.30 ± 0.05V
 - [ ] +24V_ISO rail = 24V_IN to 24V_IN + 10% (nothing connected to the inputs)
 - [ ] Input-side isolation OK (GND ≠ GND_ISO, no continuity)
@@ -329,7 +329,7 @@ Power-On:
   LED6 (VFD):  ON / OFF
 
 Voltage measurements:
-  +5V rail:    _____ V (spec: 4.95-5.05)
+  +5V rail:    _____ V (spec: 4.8-5.25)
   +3.3V rail:  _____ V (spec: 3.25-3.35)
   +24V_ISO:    _____ V (spec: 24V_IN to +10%)
 
