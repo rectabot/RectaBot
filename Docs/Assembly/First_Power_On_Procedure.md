@@ -29,7 +29,7 @@ Place the multimeter probes between the following points and verify that there i
 | **CN42 pin 1** (+24V) | **CN42 pin 2** (GND) | NO continuity | 24V short → do not power on! |
 | **+5V rail** (USB-C VBUS pin) | **GND** (USB-C shell) | NO continuity | 5V short → TPS5430 problem |
 | **+3.3V rail** (RP2350 pin 3) | **GND** | NO continuity | 3.3V short → AMS1117 or MCU pad bridge |
-| **24V_ISO** (U3 pin 3) | **GND_ISO** (U3 pin 4) | NO continuity | ISO short → opto LED rail problem |
+| **24V_ISO** (CN22 pin 1) | **GND_ISO** (CN22 pin 2) | NO continuity | ISO short → opto LED rail problem |
 | **CN39 pin 1** (VFD_10V) | **GND** | NO continuity | Spindle output short |
 
 **What to do if any test beeps:**
@@ -85,11 +85,11 @@ Before power-on, visually verify **one more time**:
 | **LED1 - 24V power** | Near CN42 | Immediately at power-on | +24V rail OK |
 | **LED2 - 5V power** | Near TPS5430 | ~10ms later | +5V buck working |
 | **LED3 - 3V3 power** | Near AMS1117 | ~50ms later | +3.3V LDO working, MCU powered |
-| **LED4 - 24V_ISO** | Near U3 | ~100ms later | ISO rail active (opto supply) |
-| **LED5 - USB activity** | Near USB-C | OFF (no USB cable) | Off is OK with no PC connection |
+| **LED4 - USB power** | Near USB-C | OFF (no USB cable) | Off is OK with no PC connection |
+| **LED5 - 24V_ISO** | Near U3 | ~100ms later | ISO rail active (opto supply). Clearly brighter than the others: normal, it also carries the minimum load for U3 |
 | **LED6 - VFD output** | Near U23 (LM358) | Off at idle | Brightens with spindle PWM (0-10V output) |
 
-**If any of LED1-LED4 does not light up:**
+**If LED1, LED2, LED3 or LED5 does not light up:**
 - **Power off immediately** (cut power)
 - See the Troubleshooting section below
 
@@ -122,7 +122,7 @@ With **power on**, measure the following (black probe on GND, red on the test po
 | **CN42 pin 1 (24V_IN)** | 24.00V | 21.6 - 26.4V | Adjust or replace the power supply; aim for 24V |
 | **+5V rail (LM358 pin 8)** | 5.00V | 4.95 - 5.05V | TPS5430 buck problem |
 | **+3.3V rail (RP2350 pin 50)** | 3.30V | 3.25 - 3.35V | AMS1117 LDO problem |
-| **+24V_ISO (U3 pin 3)** | 24.00V | 23.0 - 25.0V | B2424S isolated DC/DC problem |
+| **+24V_ISO (CN22 pin 1; black probe on CN22 pin 2)** | Same as 24V_IN or slightly higher | 24V_IN to 24V_IN + 10%, with nothing connected to the inputs | B2424S isolated DC/DC problem |
 | **CN39 pin 1 (VFD_10V)** | 0.00V | 0 - 0.1V | LM358 output stuck — at 0% PWM it should be 0V |
 
 ### 3b. Ground reference verification (input-side isolation)
@@ -131,7 +131,7 @@ With **power on**, measure the following (black probe on GND, red on the test po
 
 | Test point 1 | Test point 2 | Expected | What it means |
 |---|---|---|---|
-| **GND (USB shell)** | **GND_ISO (CN23 pin 3, isolated input side)** | **NO continuity** in DC | Input-side barrier works ✓ |
+| **GND (USB shell)** | **GND_ISO (CN23 pin 2, isolated input side)** | **NO continuity** in DC | Input-side barrier works ✓ |
 | **CGND (RJ45 shell)** | **GND** | ~0V through 1MΩ + 1nF/2kV | Bob Smith termination works |
 | **GND (USB shell)** | **GND (CN40 pin 5, AUX)** | **HAS continuity** (≈0Ω) | Output side shares MCU GND (by design) ✓ |
 
@@ -156,7 +156,7 @@ same non-isolated side, so it is the point that answers this test.
 - RectaBot side into the USB-C port on the board
 
 ### 4b. Observe
-- **LED5 (USB activity LED)** should light up
+- **LED4 (USB power LED)** should light up
 - Windows/macOS should recognize a **new USB device**:
   - **Without firmware:** "USB Device" with unknown VID/PID (normal)
   - **With BOOTSEL active:** "RPI-RP2" Mass Storage Device
@@ -239,17 +239,17 @@ read `$$` to find out which.
 
 ---
 
-### Problem: 24V_ISO LED does not light up
+### Problem: 24V_ISO LED (LED5) does not light up
 **Causes:**
 - B2424S-2WR3 (U3) cold joint on its 4 pins
 - VCC side (24V_IN) has no voltage on pin 1
 - Output side shorted to GND_ISO
 
 **Solution:**
-1. Multimeter on U3 pin 1 (VIN+) — should be 24V
-2. Multimeter on U3 pin 2 (VIN-) — should be GND
-3. Multimeter on U3 pin 3 (VOUT+) — should be 24V (no load) or 23V (with LED load)
-4. If pin 3 = 0V → U3 is defective or soldered incorrectly
+1. Measure the input at CN42: red probe on pin 1, black on pin 2 — should be 24V
+2. Measure the output at CN22: red probe on pin 1 (24V_ISO), black on pin 2 (GND_ISO) — should be the input voltage or up to 10% higher
+3. If CN42 has 24V and CN22 has 0V → cut power, check for a short between CN22 pins 1 and 2, then check the U3 solder joints. If both are fine, U3 is defective
+4. The four legs of U3, starting from the dot: **+24V in, GND in, GND_ISO, 24V_ISO** (the datasheet numbers them 1, 2, 4, 6)
 
 ---
 
@@ -288,10 +288,10 @@ read `$$` to find out which.
 - [ ] D7 cathode orientation verified
 - [ ] C7 polarity verified
 - [ ] 24V power-on with no sparks, smoke, or hot components
-- [ ] LED1-LED4 are all active
+- [ ] LED1, LED2, LED3 and LED5 are all active
 - [ ] +5V rail = 5.00 ± 0.05V
 - [ ] +3.3V rail = 3.30 ± 0.05V
-- [ ] +24V_ISO rail = 24.0 ± 1.0V
+- [ ] +24V_ISO rail = 24V_IN to 24V_IN + 10% (nothing connected to the inputs)
 - [ ] Input-side isolation OK (GND ≠ GND_ISO, no continuity)
 - [ ] USB enumeration OK (PC sees the device)
 - [ ] BOOTSEL enters Mass Storage mode (`RPI-RP2`)
@@ -324,14 +324,14 @@ Power-On:
   LED1 (24V):  ON / OFF
   LED2 (5V):   ON / OFF
   LED3 (3V3):  ON / OFF
-  LED4 (ISO):  ON / OFF
-  LED5 (USB):  ON / OFF
+  LED4 (USB):  ON / OFF
+  LED5 (ISO):  ON / OFF
   LED6 (VFD):  ON / OFF
 
 Voltage measurements:
   +5V rail:    _____ V (spec: 4.95-5.05)
   +3.3V rail:  _____ V (spec: 3.25-3.35)
-  +24V_ISO:    _____ V (spec: 23-25)
+  +24V_ISO:    _____ V (spec: 24V_IN to +10%)
 
 USB Enumeration:  PASS / FAIL
 BOOTSEL test:     PASS / FAIL
