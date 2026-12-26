@@ -54,7 +54,7 @@ RectaBot is a professional CNC mill controller designed for hobby-pro and small 
 | **Form factor** | 150×100mm 4-layer PCB |
 | **MCU** | Raspberry Pi RP2350B (QFN-80, dual ARM Cortex-M33 @ 150MHz) |
 | **Firmware** | grblHAL (open-source) |
-| **Power input** | 24V DC, 2A max |
+| **Power input** | 24V DC ±10% (21.6 - 26.4V), 2A max, external 2A fuse required |
 | **Operating temperature** | -10°C to +60°C |
 | **PCB layers** | 4 (top signal, GND plane, power plane, bottom signal) |
 | **Input isolation** | Optical isolation on all 10 field inputs (LTV-217-B-G, 5kV rated, 24V_ISO domain). Outputs share MCU ground in v1. |
@@ -246,6 +246,7 @@ instead would be wired common cathode, which this one is not.
 
 ### Protection Features
 - ⚠️ Note: the 24V input has **no** reverse-polarity protection in v1 — double-check polarity before powering on
+- ⚠️ Note: the 24V input has **no** on-board fuse in v1 — fit an external 2A slow-blow fuse in the +24V wire
 - ESD protection on USB data lines (22Ω series + Bob Smith chassis coupling)
 - TVS arrays on RS-485/422 lines (PSM712-LF)
 - Optical isolation on all field inputs (LTV-217-B-G, 5kV component rating); outputs share MCU ground in v1

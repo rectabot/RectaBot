@@ -61,9 +61,10 @@ Before power-on, visually verify **one more time**:
 > 💡 **Pro tip:** if you have a lab power supply with a **current limit** feature, set the limit to **500mA** on the first try. If the board draws more than that → something is shorted, and the PSU will fold back before anything is destroyed.
 
 ### 2a. Prepare the power supply
-- **24V DC, 2A min** (Mean Well RS-50-24 or similar)
+- **24V DC ±10% (21.6 - 26.4V), 2A min** (Mean Well RS-50-24 or similar). Do not use a 12V or 36V supply: the isolated converter that feeds the inputs (U3, B2424S) is only rated for this range.
 - **Polarity:** red wire = **+24V**, black = **GND** (or blue/brown on industrial ones)
-- 🔴 **WARNING: the 24V input has NO reverse-polarity protection.** Swapping +24V and GND on CN42 **will damage the board**. Triple-check polarity with a multimeter before every power-on.
+- 🔴 **WARNING: the 24V input has NO reverse-polarity protection.** Swapping +24V and GND on CN42 **will damage the board**. Before you plug the connector into the board, measure the voltage **on the unplugged connector**: about +24V with the red probe on pin 1 and the black probe on pin 2. A minus sign on the display means the wires are swapped.
+- 🔴 **The board has no input fuse. Fit an external 2A slow-blow fuse (T2A)** in the +24V wire, close to the power supply. If the same supply also feeds the stepper drivers, fuse only the branch that goes to the board. The fuse limits the damage from a short circuit; it does **not** protect against swapped polarity.
 - Connect to **CN42**:
   - **Pin 1 = +24V**
   - **Pin 2 = GND**
@@ -118,7 +119,7 @@ With **power on**, measure the following (black probe on GND, red on the test po
 
 | Test point | Expected | Tolerance | Action if out of spec |
 |---|---|---|---|
-| **CN42 pin 1 (24V_IN)** | 24.00V | 23.5 - 24.5V | Check the power supply |
+| **CN42 pin 1 (24V_IN)** | 24.00V | 21.6 - 26.4V | Adjust or replace the power supply; aim for 24V |
 | **+5V rail (LM358 pin 8)** | 5.00V | 4.95 - 5.05V | TPS5430 buck problem |
 | **+3.3V rail (RP2350 pin 50)** | 3.30V | 3.25 - 3.35V | AMS1117 LDO problem |
 | **+24V_ISO (U3 pin 3)** | 24.00V | 23.0 - 25.0V | B2424S isolated DC/DC problem |

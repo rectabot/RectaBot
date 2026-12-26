@@ -38,7 +38,8 @@ start at [First_Power_On_Procedure.md](First_Power_On_Procedure.md).
 | **Multimeter** | Any digital one with continuity and voltage modes |
 | **Tweezers** | ESD-safe, for holding TH components during soldering |
 | **Loupe / microscope** | Useful for visual QFN-80 RP2350B inspection before power-on |
-| **24V DC power supply** | 24V / 2A min, e.g. Mean Well RS-50-24 or screw-terminal adapter |
+| **24V DC power supply** | 24V ±10% / 2A min, e.g. Mean Well RS-50-24 or screw-terminal adapter |
+| **2A slow-blow fuse (T2A) + inline holder** | Goes in the +24V wire, close to the supply. The board has no input fuse |
 | **USB-C cable** | Data + power, for firmware flash and debug |
 | **Test pins / Dupont cables** | For probing rails |
 
@@ -125,7 +126,7 @@ See [First_Power_On_Procedure.md](First_Power_On_Procedure.md) for the detailed 
 
 **Summary:**
 
-1. **Connect 24V** to CN42 (pin 1 = +24V, pin 2 = GND)
+1. **Connect 24V** to CN42 (pin 1 = +24V, pin 2 = GND), through the 2A fuse. Measure polarity on the unplugged connector first: **swapped wires will damage the board**
 2. **Watch the LEDs:**
    - 24V power LED → lit ✅
    - 5V power LED → lit ✅
