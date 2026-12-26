@@ -135,7 +135,7 @@ See [First_Power_On_Procedure.md](First_Power_On_Procedure.md) for the detailed 
 3. **Measure with the multimeter:**
    - +5V rail = 4.95 - 5.05V ✅
    - +3.3V rail = 3.25 - 3.35V ✅
-   - +24V_ISO rail = 23.5 - 24.5V ✅
+   - +24V_ISO rail (CN22 pins 1 and 2, nothing connected to the inputs) = 24V_IN to 24V_IN + 10% ✅
 4. **NO SMOKE**, no crackling sounds, no overheating components
 
 **If anything is off** → power down immediately and check the troubleshooting section in First_Power_On_Procedure.md.
