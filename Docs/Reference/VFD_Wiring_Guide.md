@@ -75,8 +75,8 @@ Enter VFD programming mode (PRG button), then set these parameters:
 | `PD014` | `5.0` | Acceleration time (s) |
 | `PD015` | `5.0` | Deceleration time (s) |
 | `PD044` | `1` | **Two-line mode 1** — FOR=RUN, REV=DIRECTION (CRITICAL!) |
-| `PD045` | `0` | Disable jog terminals |
-| `PD070` | `1` | Analog input 0-10V mode |
+| `PD045` | `5` | REV terminal switches forward / reverse — with `0` it is ignored and `M4` turns forward |
+| `PD070` | `0` | Analog input 0-10V. **Not `1`**: that is 0-5V, and half speed would run at full speed |
 | `PD072` | `400` | Analog input max frequency |
 
 ### grblHAL Configuration
